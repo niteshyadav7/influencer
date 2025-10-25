@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>API Tester Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1, h2 { margin-bottom: 10px; }
+    section { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
+    label { display: block; margin-top: 10px; font-weight: bold; }
+    input, select, button { display: block; margin: 5px 0 15px 0; padding: 6px; width: 400px; }
+    pre { background: #f4f4f4; padding: 10px; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <h1>API Tester Dashboard</h1>
+
+  <label>Server Base URL</label>
+  <input id="baseUrl" placeholder="http://localhost:8080" />
+
+  <section>
+    <h2>1. Register User</h2>
+    <input id="regFullName" placeholder="Full Name" />
+    <input id="regEmail" placeholder="Email" />
+    <input id="regWhatsapp" placeholder="WhatsApp Number" />
+    <input id="regPassword" type="password" placeholder="Password" />
+    <input id="regInsta" placeholder="Instagram URL (Required)" />
+    <input id="regInstaCount" type="number" value="0" placeholder="Instagram Followers" />
+    <input id="regYoutube" placeholder="YouTube URL (Optional)" />
+    <input id="regTwitter" placeholder="Twitter URL (Optional)" />
+    <input id="regLinkedin" placeholder="LinkedIn URL (Optional)" />
+    <input id="regFacebook" placeholder="Facebook URL (Optional)" />
+    <button onclick="registerUser()">Register</button>
+  </section>
+
+  <section>
+    <h2>2. Login</h2>
+    <input id="loginEmail" placeholder="Email (optional)" />
+    <input id="loginWhatsapp" placeholder="WhatsApp Number (optional)" />
+    <input id="loginPassword" type="password" placeholder="Password" />
+    <button onclick="loginUser()">Login</button>
+  </section>
+
+  <section>
+    <h2>3. Get Profile</h2>
+    <button onclick="getProfile()">Get Profile</button>
+  </section>
+
+  <section>
+    <h2>4. Update Email</h2>
+    <input id="updateEmailUserId" placeholder="User ID" />
+    <input id="updateEmailWhatsapp" placeholder="WhatsApp Number" />
+    <input id="updateEmailNew" placeholder="New Email" />
+    <button onclick="updateEmail()">Update Email</button>
+  </section>
+
+  <section>
+    <h2>5. Update Password</h2>
+    <input id="updatePassCurrent" type="password" placeholder="Current Password" />
+    <input id="updatePassNew" type="password" placeholder="New Password" />
+    <button onclick="updatePassword()">Update Password</button>
+  </section>
+
+  <section>
+    <h2>6. Update Followers</h2>
+    <input id="updateFollowersCount" type="number" placeholder="Instagram Followers" />
+    <button onclick="updateFollowers()">Update Followers</button>
+  </section>
+
+  <section>
+    <h2>7. Update Bank Details</h2>
+    <input id="bankHolder" placeholder="Account Holder Name" />
+    <input id="bankNumber" placeholder="Account Number" />
+    <input id="bankIfsc" placeholder="IFSC Code" />
+    <input id="bankName" placeholder="Bank Name" />
+    <button onclick="updateBank()">Update Bank</button>
+  </section>
+
+  <h2>Result:</h2>
+  <pre id="result"></pre>
+
+  <script>
+    let token = '';
+
+    const getBaseUrl = () => document.getElementById('baseUrl').value || 'http://localhost:8080';
+    const setResult = (data) => document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+
+    async function registerUser() {
+      const body = {
+        fullName: document.getElementById('regFullName').value,
+        email: document.getElementById('regEmail').value,
+        whatsappNumber: document.getElementById('regWhatsapp').value,
+        password: document.getElementById('regPassword').value,
+        socials: {
+          instaProfileUrl: document.getElementById('regInsta').value,
+          instaFollowerCount: parseInt(document.getElementById('regInstaCount').value) || 0,
+          youtube: document.getElementById('regYoutube').value || undefined,
+          twitter: document.getElementById('regTwitter').value || undefined,
+          linkedin: document.getElementById('regLinkedin').value || undefined,
+          facebook: document.getElementById('regFacebook').value || undefined
+        }
+      };
+      try {
+        const res = await fetch(`${getBaseUrl()}/api/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        setResult(data);
+        if(data.token) token = data.token;
+      } catch (err) { setResult(err); }
+    }
+
+    async function loginUser() {
+      const body = {
+        email: document.getElementById('loginEmail').value || undefined,
+        whatsappNumber: document.getElementById('loginWhatsapp').value || undefined,
+        password: document.getElementById('loginPassword').value
+      };
+      try {
+        const res = await fetch(`${getBaseUrl()}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        setResult(data);
+        if(data.token) token = data.token;
+      } catch (err) { setResult(err); }
+    }
+
+    async function getProfile() {
+      try {
+        const res = await fetch(`${getBaseUrl()}/api/auth/profile`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        setResult(data);
+      } catch (err) { setResult(err); }
+    }
+
+    async function updateEmail() {
+      const body = {
+        userId: document.getElementById('updateEmailUserId').value,
+        whatsappNumber: document.getElementById('updateEmailWhatsapp').value,
+        newEmail: document.getElementById('updateEmailNew').value
+      };
+      try {
+        const res = await fetch(`${getBaseUrl()}/api/auth/update-email`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        setResult(data);
+      } catch (err) { setResult(err); }
+    }
+
+    async function updatePassword() {
+      const body = {
+        currentPassword: document.getElementById('updatePassCurrent').value,
+        newPassword: document.getElementById('updatePassNew').value
+      };
+      try {
+        const res = await fetch(`${getBaseUrl()}/api/auth/update-password`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        setResult(data);
+      } catch (err) { setResult(err); }
+    }
+
+    async function updateFollowers() {
+      const body = {
+        instaFollowerCount: parseInt(document.getElementById('updateFollowersCount').value)
+      };
+      try {
+        const res = await fetch(`${getBaseUrl()}/api/auth/update-followers`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        setResult(data);
+      } catch (err) { setResult(err); }
+    }
+
+    async function updateBank() {
+      const body = {
+        accountHolderName: document.getElementById('bankHolder').value || undefined,
+        accountNumber: document.getElementById('bankNumber').value || undefined,
+        ifscCode: document.getElementById('bankIfsc').value || undefined,
+        bankName: document.getElementById('bankName').value || undefined
+      };
+      try {
+        const res = await fetch(`${getBaseUrl()}/api/auth/update-bank`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        setResult(data);
+      } catch (err) { setResult(err); }
+    }
+  </script>
+</body>
+</html>
