@@ -17,5 +17,5 @@ const bankSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const Bank = mongoose.model("Bank", bankSchema);
+const Bank = mongoose.model("Bank", bankSchema); 
 export default Bank;
